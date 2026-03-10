@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.cdnfonts.com/css/noto-sans-math" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Patient Record System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Noto Sans Math', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 40%, #0277bd 70%, #01579b 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ── Animated soft blobs ── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -120px; left: -120px;
+            width: 420px; height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(79,195,247,0.25), transparent 70%);
+            animation: drift 8s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -100px; right: -100px;
+            width: 380px; height: 380px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+            animation: drift 10s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes drift {
+            from { transform: translate(0,0) scale(1); }
+            to   { transform: translate(40px, 30px) scale(1.08); }
+        }
+
+        /* ── SVG hospital background ── */
+        .bg-svg {
+            position: fixed;
+            inset: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Card ── */
+        .login-container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255,255,255,0.97);
+            padding: 38px 34px 32px;
+            width: 360px;
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.15);
+            animation: popIn 0.45s cubic-bezier(.34,1.56,.64,1) both;
+        }
+        @keyframes popIn {
+            from { opacity:0; transform: scale(0.88) translateY(20px); }
+            to   { opacity:1; transform: scale(1) translateY(0); }
+        }
+
+        /* ── Header icon + title ── */
+        .card-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .hospital-icon {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, #0d47a1, #1976d2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 12px;
+            box-shadow: 0 6px 20px rgba(13,71,161,0.35);
+        }
+        .hospital-icon svg { width: 34px; height: 34px; }
+        .card-header h2 {
+            font-size: 20px;
+            color: #0d2240;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+        .card-header p {
+            font-size: 12.5px;
+            color: #6b84a3;
+            margin-top: 3px;
+        }
+
+        /* ── Divider ── */
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #cdd8e8, transparent);
+            margin-bottom: 22px;
+        }
+
+        /* ── Inputs ── */
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a2d4a;
+            letter-spacing: 0.04em;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        .field { margin-bottom: 16px; }
+        .input-wrap { position: relative; }
+        .input-wrap svg {
+            position: absolute; left: 11px; top: 50%;
+            transform: translateY(-50%);
+            width: 16px; height: 16px; color: #90a4c0;
+            pointer-events: none;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px 10px 10px 36px;
+            border-radius: 8px;
+            border: 1.5px solid #cdd8e8;
+            font-family: 'Noto Sans Math', sans-serif;
+            font-size: 14px;
+            color: #1a2d4a;
+            background: #f5f8ff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        input:focus {
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21,101,192,0.12);
+            background: #fff;
+        }
+        input.invalid { border-color: #c62828; box-shadow: 0 0 0 3px rgba(198,40,40,0.08); }
+        .error-msg { color: #c62828; font-size: 11.5px; margin-top: 4px; display: none; }
+
+        /* ── Button ── */
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: none;
+            background: linear-gradient(135deg, #0d47a1, #1565c0);
+            color: white;
+            font-family: 'Noto Sans Math', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            letter-spacing: 0.03em;
+            box-shadow: 0 4px 14px rgba(13,71,161,0.4);
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+        button:hover { opacity: 0.91; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(13,71,161,0.45); }
+        button:active { transform: translateY(0); }
+
+        /* ── Footer ── */
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #90a4c0;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+        .badges {
+            display: flex; justify-content: center; gap: 8px;
+            margin-top: 14px; flex-wrap: wrap;
+        }
+        .badge {
+            font-size: 10px; color: #1565c0;
+            border: 1px solid rgba(21,101,192,0.3);
+            border-radius: 20px; padding: 3px 10px;
+            background: rgba(21,101,192,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hospital SVG background scene -->
+<svg class="bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <!-- ground -->
+    <rect x="0" y="720" width="1440" height="180" fill="rgba(255,255,255,0.04)" rx="0"/>
+
+    <!-- ── Main hospital building ── -->
+    <rect x="560" y="380" width="320" height="340" fill="rgba(255,255,255,0.10)" rx="6"/>
+    <!-- roof -->
+    <rect x="540" y="360" width="360" height="30" fill="rgba(255,255,255,0.15)" rx="4"/>
+    <!-- sign board -->
+    <rect x="620" y="370" width="200" height="22" fill="rgba(255,255,255,0.18)" rx="3"/>
+    <text x="720" y="386" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.7)" font-family="sans-serif" font-weight="bold">CITY GENERAL HOSPITAL</text>
+    <!-- cross on roof -->
+    <rect x="706" y="338" width="28" height="8" fill="rgba(255,100,100,0.7)" rx="2"/>
+    <rect x="716" y="328" width="8" height="28" fill="rgba(255,100,100,0.7)" rx="2"/>
+    <!-- windows row 1 -->
+    <rect x="580" y="410" width="40" height="30" fill="rgba(173,216,255,0.35)" rx="3"/>
+    <rect x="640" y="410" width="40" height="30" fill="rgba(173,216,255,0.35)" rx="3"/>
+    <rect x="760" y="410" width="40" height="30" fill="rgba(173,216,255,0.35)" rx="3"/>
+    <rect x="820" y="410" width="40" height="30" fill="rgba(173,216,255,0.35)" rx="3"/>
+    <!-- windows row 2 -->
+    <rect x="580" y="460" width="40" height="30" fill="rgba(173,216,255,0.3)" rx="3"/>
+    <rect x="640" y="460" width="40" height="30" fill="rgba(173,216,255,0.3)" rx="3"/>
+    <rect x="760" y="460" width="40" height="30" fill="rgba(173,216,255,0.3)" rx="3"/>
+    <rect x="820" y="460" width="40" height="30" fill="rgba(173,216,255,0.3)" rx="3"/>
+    <!-- windows row 3 -->
+    <rect x="580" y="510" width="40" height="30" fill="rgba(173,216,255,0.25)" rx="3"/>
+    <rect x="640" y="510" width="40" height="30" fill="rgba(173,216,255,0.25)" rx="3"/>
+    <rect x="760" y="510" width="40" height="30" fill="rgba(173,216,255,0.25)" rx="3"/>
+    <rect x="820" y="510" width="40" height="30" fill="rgba(173,216,255,0.25)" rx="3"/>
+    <!-- entrance door -->
+    <rect x="690" y="640" width="60" height="80" fill="rgba(173,216,255,0.2)" rx="4 4 0 0"/>
+    <line x1="720" y1="640" x2="720" y2="720" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+    <!-- entrance arch -->
+    <path d="M690,660 Q720,630 750,660" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+    <!-- steps -->
+    <rect x="675" y="718" width="90" height="6" fill="rgba(255,255,255,0.1)" rx="1"/>
+    <rect x="665" y="724" width="110" height="6" fill="rgba(255,255,255,0.08)" rx="1"/>
+
+    <!-- ── Left wing ── -->
+    <rect x="380" y="480" width="180" height="240" fill="rgba(255,255,255,0.07)" rx="4"/>
+    <rect x="370" y="466" width="200" height="22" fill="rgba(255,255,255,0.1)" rx="3"/>
+    <rect x="400" y="505" width="35" height="25" fill="rgba(173,216,255,0.25)" rx="2"/>
+    <rect x="450" y="505" width="35" height="25" fill="rgba(173,216,255,0.25)" rx="2"/>
+    <rect x="500" y="505" width="35" height="25" fill="rgba(173,216,255,0.25)" rx="2"/>
+    <rect x="400" y="550" width="35" height="25" fill="rgba(173,216,255,0.2)" rx="2"/>
+    <rect x="450" y="550" width="35" height="25" fill="rgba(173,216,255,0.2)" rx="2"/>
+    <rect x="500" y="550" width="35" height="25" fill="rgba(173,216,255,0.2)" rx="2"/>
+    <rect x="440" y="640" width="50" height="80" fill="rgba(173,216,255,0.15)" rx="3 3 0 0"/>
+
+    <!-- ── Right wing ── -->
+    <rect x="880" y="480" width="180" height="240" fill="rgba(255,255,255,0.07)" rx="4"/>
+    <rect x="870" y="466" width="200" height="22" fill="rgba(255,255,255,0.1)" rx="3"/>
+    <rect x="895" y="505" width="35" height="25" fill="rgba(173,216,255,0.25)" rx="2"/>
+    <rect x="945" y="505" width="35" height="25" fill="rgba(173,216,255,0.25)" rx="2"/>
+    <rect x="995" y="505" width="35" height="25" fill="rgba(173,216,255,0.25)" rx="2"/>
+    <rect x="895" y="550" width="35" height="25" fill="rgba(173,216,255,0.2)" rx="2"/>
+    <rect x="945" y="550" width="35" height="25" fill="rgba(173,216,255,0.2)" rx="2"/>
+    <rect x="995" y="550" width="35" height="25" fill="rgba(173,216,255,0.2)" rx="2"/>
+    <rect x="950" y="640" width="50" height="80" fill="rgba(173,216,255,0.15)" rx="3 3 0 0"/>
+
+    <!-- ── Ambulance (left) ── -->
+    <rect x="140" y="680" width="130" height="55" fill="rgba(255,255,255,0.12)" rx="5"/>
+    <rect x="200" y="668" width="70" height="35" fill="rgba(255,255,255,0.09)" rx="4 4 0 0"/>
+    <circle cx="165" cy="738" r="12" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+    <circle cx="245" cy="738" r="12" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+    <rect x="158" y="694" width="22" height="7" fill="rgba(255,100,100,0.55)" rx="1"/>
+    <rect x="164" y="688" width="7" height="18" fill="rgba(255,100,100,0.55)" rx="1"/>
+    <!-- siren -->
+    <rect x="222" y="664" width="18" height="7" fill="rgba(255,60,60,0.6)" rx="2"/>
+
+    <!-- ── Ambulance (right) ── -->
+    <rect x="1180" y="690" width="120" height="48" fill="rgba(255,255,255,0.10)" rx="5"/>
+    <rect x="1230" y="680" width="65" height="30" fill="rgba(255,255,255,0.07)" rx="4 4 0 0"/>
+    <circle cx="1200" cy="740" r="11" fill="rgba(255,255,255,0.13)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+    <circle cx="1275" cy="740" r="11" fill="rgba(255,255,255,0.13)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+    <rect x="1192" y="704" width="20" height="6" fill="rgba(255,100,100,0.5)" rx="1"/>
+    <rect x="1198" y="698" width="6" height="17" fill="rgba(255,100,100,0.5)" rx="1"/>
+
+    <!-- ── Road markings ── -->
+    <line x1="0" y1="745" x2="1440" y2="745" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+    <line x1="0" y1="760" x2="550" y2="760" stroke="rgba(255,255,255,0.05)" stroke-width="1" stroke-dasharray="30,20"/>
+    <line x1="900" y1="760" x2="1440" y2="760" stroke="rgba(255,255,255,0.05)" stroke-width="1" stroke-dasharray="30,20"/>
+
+    <!-- ── Trees ── -->
+    <rect x="330" y="690" width="10" height="40" fill="rgba(255,255,255,0.1)" rx="2"/>
+    <ellipse cx="335" cy="682" rx="22" ry="18" fill="rgba(100,200,130,0.18)"/>
+    <rect x="1100" y="690" width="10" height="40" fill="rgba(255,255,255,0.1)" rx="2"/>
+    <ellipse cx="1105" cy="682" rx="22" ry="18" fill="rgba(100,200,130,0.18)"/>
+    <rect x="1130" y="695" width="8" height="34" fill="rgba(255,255,255,0.1)" rx="2"/>
+    <ellipse cx="1134" cy="688" rx="18" ry="14" fill="rgba(100,200,130,0.15)"/>
+
+    <!-- ── Floating medical icons (scattered) ── -->
+    <!-- pill top-left -->
+    <g opacity="0.13" transform="translate(80,120) rotate(-30)">
+        <rect x="0" y="0" width="50" height="22" rx="11" fill="white"/>
+        <line x1="25" y1="0" x2="25" y2="22" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+    </g>
+    <!-- heartbeat top-right -->
+    <polyline points="1250,100 1270,100 1285,70 1300,130 1315,100 1360,100"
+        fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- stethoscope icon right -->
+    <g opacity="0.12" transform="translate(1340,300)">
+        <circle cx="0" cy="0" r="18" fill="none" stroke="white" stroke-width="3"/>
+        <line x1="0" y1="18" x2="0" y2="45" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="0" cy="50" r="6" fill="white"/>
+    </g>
+    <!-- cross icon left -->
+    <g opacity="0.12" transform="translate(60,380)">
+        <rect x="-8" y="-24" width="16" height="48" rx="4" fill="white"/>
+        <rect x="-24" y="-8" width="48" height="16" rx="4" fill="white"/>
+    </g>
+    <!-- small cross top-center -->
+    <g opacity="0.10" transform="translate(720,60)">
+        <rect x="-6" y="-18" width="12" height="36" rx="3" fill="white"/>
+        <rect x="-18" y="-6" width="36" height="12" rx="3" fill="white"/>
+    </g>
+</svg>
+
+<!-- Login Card -->
+<div class="login-container">
+    <div class="card-header">
+        <div class="hospital-icon">
+            <!-- Hospital cross SVG icon -->
+            <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="13" y="3" width="8" height="28" rx="3" fill="white"/>
+                <rect x="3" y="13" width="28" height="8" rx="3" fill="white"/>
+            </svg>
+        </div>
+        <h2>Patient Record System</h2>
+        <p>Authorized personnel only</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="username" placeholder="Enter username" autocomplete="username">
+        </div>
+        <div class="error-msg" id="usernameErr">Please enter your username.</div>
+    </div>
+
+    <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="password" placeholder="Enter password" autocomplete="current-password">
+        </div>
+        <div class="error-msg" id="passwordErr">Please enter your password.</div>
+    </div>
+
+    <button onclick="login()">Login</button>
+
+    <div class="badges">
+        <span class="badge">🔒 Secure</span>
+        <span class="badge">HIPAA</span>
+        <span class="badge">Encrypted</span>
+    </div>
+
+    <p class="footer-note">All access is logged and monitored.</p>
+</div>
+
+<script>
+    function login() {
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+        const usernameErr = document.getElementById('usernameErr');
+        const passwordErr = document.getElementById('passwordErr');
+
+        let valid = true;
+
+        if (!username.value.trim()) {
+            username.classList.add('invalid');
+            usernameErr.style.display = 'block';
+            valid = false;
+        } else {
+            username.classList.remove('invalid');
+            usernameErr.style.display = 'none';
+        }
+
+        if (!password.value.trim()) {
+            password.classList.add('invalid');
+            passwordErr.style.display = 'block';
+            valid = false;
+        } else {
+            password.classList.remove('invalid');
+            passwordErr.style.display = 'none';
+        }
+
+        if (valid) {
+            window.location.href = "file:///C:/Users/divya/OneDrive/Desktop/FWD%202520090146/hospital.html";
+        }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>
